@@ -1,0 +1,19 @@
+{
+  "name": "habilidad",
+  "owner": {
+    "name": "El Pasaporte"
+  },
+  "description": "El Pasaporte's skills for Claude Code: working on a gopass password store, and making passwords and EFF diceware passphrases.",
+  "plugins": [
+    {
+      "name": "pasaporte",
+      "source": "./plugins/pasaporte",
+      "description": "The gopass skill: generate a password or an EFF passphrase, read and write secrets, recipients and devices, sync conflicts, and the .icons.json folder icons of the El Pasaporte apps.",
+      "category": "security",
+      "keywords": ["gopass", "password-store", "diceware", "passphrase", "gpg"],
+      "license": "MIT",
+      "homepage": "https://elpasaporte.github.io",
+      "repository": "https://github.com/elpasaporte/habilidad"
+    }
+  ]
+}

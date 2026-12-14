@@ -1,0 +1,11 @@
+{
+  "name": "pasaporte",
+  "description": "Work on a gopass password store with the El Pasaporte tools: passwords and EFF diceware passphrases, secrets, recipients, sync and folder icons.",
+  "author": {
+    "name": "El Pasaporte"
+  },
+  "homepage": "https://elpasaporte.github.io",
+  "repository": "https://github.com/elpasaporte/habilidad",
+  "license": "MIT",
+  "keywords": ["gopass", "password-store", "diceware", "passphrase", "gpg", "secrets"]
+}
