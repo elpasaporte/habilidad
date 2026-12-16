@@ -1,5 +1,6 @@
 {
   "name": "pasaporte",
+  "version": "0.1.0",
   "description": "Work on a gopass password store with the El Pasaporte tools: passwords and EFF diceware passphrases, secrets, recipients, sync and folder icons.",
   "author": {
     "name": "El Pasaporte"
