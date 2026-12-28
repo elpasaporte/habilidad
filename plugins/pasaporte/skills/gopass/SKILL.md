@@ -1,6 +1,6 @@
 ---
 name: gopass
-description: Work on a gopass password store and the El Pasaporte tools around it — make a password or an EFF diceware passphrase, read and write a secret, the recipients and how to add a device, running gopass from a shell with no terminal, sync conflicts, and the folder icons in `.icons.json`. Use whenever the user asks to generate a password or a passphrase, to read, store or move a secret in gopass, to add or remove a recipient or a device, or to fix an encryption or sync problem in a gopass store.
+description: Use whenever the user asks to generate a password or a passphrase, to read, store or move a secret in gopass, to add or remove a recipient or a device, or to fix an encryption or sync problem in a gopass store. The general guide to a gopass store (GPG or age) and the El Pasaporte tools around it, with EFF diceware passphrases, running gopass from a shell with no terminal, sync conflicts, and the folder icons in `.icons.json`.
 ---
 
 # gopass and El Pasaporte
@@ -8,6 +8,10 @@ description: Work on a gopass password store and the El Pasaporte tools around i
 This skill reads and writes real credentials. A write changes encrypted files, and with gopass's default settings every write is a git commit that is pushed at once, so it reaches every device and every other recipient of the store.
 
 If the user has a skill or a note that describes their own store (where it is, its folders, its recipients), read it too: it wins over the general advice here.
+
+## Which encryption the store uses
+
+Look before you use a command that names a file or a key: `ls -a <store folder>` shows `.gpg-id` for a GPG store, or `.age-recipients` for an [age](https://age-encryption.org) store. The gopass commands are the same for both. The files are `<path>.gpg` or `<path>.age`, and the commands below that call `gpg` are for a GPG store only. For an age store, read [age stores](#age-stores) as well.
 
 ## Make a password or a passphrase
 
@@ -48,9 +52,9 @@ gopass mv <old> <new>                 # rename or move
 
 - **Line 1 is the password; the lines after it are `key: value`.** Store `url:` and `username:` with the credential, so the entry explains itself and the apps can fill it.
 - **Find the folder before you write.** `gopass ls --flat | grep <word>` shows whether the entry exists already. Follow the folders the store already has, and do not make a new top-level folder for one entry.
-- **Never print a body to look at its shape.** Seed phrases, private keys and OTP secrets sit in the body under any key name, so a filter on key names leaks them. To see what an entry holds, print only the key names: `gopass show -n <path> | cut -d: -f1`. To check that an entry decrypts, count its lines: `gpg -q --decrypt <file>.gpg | wc -l`.
+- **Never print a body to look at its shape.** Seed phrases, private keys and OTP secrets sit in the body under any key name, so a filter on key names leaks them. To see what an entry holds, print only the key names: `gopass show -n <path> | cut -d: -f1`. To check that an entry decrypts, count its lines: `gopass show -n <path> | wc -l`.
 - **An empty first line is normal for some entries**, which keep their details in the body. `gopass show -o` prints nothing and fails for them.
-- **Move many entries in one commit.** In a store with one `.gpg-id`, a move does not re-encrypt: `git pull --rebase` in the store folder, `git mv` each `<old>.gpg` to `<new>.gpg`, update `.icons.json`, then one commit and one push. `gopass mv` per entry makes one commit and one push each.
+- **Move many entries in one commit.** In a store with one recipients file, a move does not re-encrypt: `git pull --rebase` in the store folder, `git mv` each `<old>.gpg` to `<new>.gpg` (`.age` in an age store), update `.icons.json`, then one commit and one push. `gopass mv` per entry makes one commit and one push each.
 - **One home for a shared credential.** When two entries need the same password, the second holds `gopass://<path of the first>` as its first line (with `core.follow-references` on), and a rotation updates both.
 - **A note, a `CLAUDE.md` or a memory file never holds the secret.** It names the gopass path.
 - The rest (revisions, OTP, `gopass env`, audit, fsck, mounts, the YAML format) is in `reference.md`.
@@ -66,7 +70,7 @@ Ask the user before any of these, because each one changes what every device and
 
 ## Recipients: devices and people
 
-A recipient is a GPG key that can read the whole store (or one mount): a device of the user, or a person they share it with. Adding a recipient re-encrypts every secret.
+A recipient is a key (GPG or age) that can read the whole store (or one mount): a device of the user, or a person they share it with. Adding a recipient re-encrypts every secret. The commands here are for a GPG store.
 
 ```bash
 gpg --import <their public key file>                                     # or: gopass sync, when the key is in .public-keys/ already
@@ -80,9 +84,27 @@ gpg --list-packets <store>/<path>.gpg | grep keyid                       # check
 - **Removing a recipient does not take back what they had.** The removed key still decrypts the old git revisions and any copy it kept. Only rotating the secrets revokes access.
 - Expired keys, the `email => 0x…` display and `fsck --decrypt` are in `reference.md`.
 
+## Age stores
+
+Checked against the documentation of gopass 1.18.3, which still calls the age backend experimental.
+
+- **A recipient is a public key `age1…`**, one per line in `.age-recipients`. **An identity is the private half**, in gopass's own encrypted keyring and never in the store. The two lists are separate: gopass also encrypts for the identities of the machine that writes, but it does not add them to the recipients, so keep the two in step.
+
+  ```bash
+  gopass age identities                       # the identities of this machine
+  gopass age identities add --file key.txt    # add one from a file; for a plugin identity, give its age1… recipient as the last argument
+  gopass --yes recipients add <age1…>         # encrypts every entry again; confirm with the user first
+  ```
+
+- **Never put a secret key on the command line** (`identities add AGE-SECRET-KEY-…`): other users of the machine can read it in the process list. Use `--file`, with `-` for stdin.
+- **The agent keeps unlocked identities in memory**: `gopass age agent status`, `gopass age agent unlock`, `gopass age agent lock`. A write needs only the public recipients, so it works while the agent is locked. A read does not.
+- **A hardware key** (`age-plugin-se`, `age-plugin-yubikey`) works through its plugin. An entry encrypted for a hardware recipient asks for the hardware on every read, which a session cannot answer: tell the user to touch the sensor. gopass runs a plugin for somebody else's recipient only when `age.plugins` lists it.
+- **`recipients.hash` is invalid** means that the recipients file is not the one this machine pinned. Read the list with the user, because this check is what shows a key that somebody added. Run `gopass recipients ack` only when every recipient is right.
+- **More than one identity in the keyring** needs gopass 1.18.3 or later. Version 1.18.0 fails with `failed to parse session identities`.
+
 ## Without a terminal
 
-A Claude session's shell has no terminal, and a host reached over SSH may have no desktop. gopass then cannot ask for the GPG passphrase.
+A Claude session's shell has no terminal, and a host reached over SSH may have no desktop. gopass then cannot ask for the passphrase of the key. This section is for GPG; an age store has its [agent](#age-stores).
 
 - **`gopass show` fails or hangs**: `gpg-agent` has no cached passphrase and pinentry cannot open. Ask the user to unlock it on that machine: any decrypt in their own terminal does it. After that, plain `gopass show` works from a session until the agent's cache expires. Never ask the user to paste the passphrase into the chat.
 - **On a host with no desktop**, `~/.gnupg/gpg-agent.conf` needs `pinentry-program /usr/bin/pinentry-tty` (or `pinentry-curses`); a graphical pinentry there makes every decrypt fail.
@@ -109,7 +131,7 @@ When the rebase stops on the same file (two devices changed one entry), keep one
 
 ## Folder icons: `.icons.json`
 
-A store can have a `.icons.json` at its top. [pasaporte-android](https://github.com/elpasaporte/pasaporte-android) writes and reads it to draw an icon next to each top-level folder, [pilar](https://github.com/elpasaporte/pilar) passes it on, and [puente](https://github.com/elpasaporte/puente) draws it. gopass ignores the file, because it is not a `.gpg` file.
+A store can have a `.icons.json` at its top. [pasaporte-android](https://github.com/elpasaporte/pasaporte-android) writes and reads it to draw an icon next to each top-level folder, [pilar](https://github.com/elpasaporte/pilar) passes it on, and [puente](https://github.com/elpasaporte/puente) draws it. gopass ignores the file, because it is not an encrypted entry.
 
 ```json
 {

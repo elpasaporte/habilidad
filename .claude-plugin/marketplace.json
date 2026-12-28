@@ -10,7 +10,7 @@
       "source": "./plugins/pasaporte",
       "description": "The gopass skill: generate a password or an EFF passphrase, read and write secrets, recipients and devices, sync conflicts, and the .icons.json folder icons of the El Pasaporte apps.",
       "category": "security",
-      "keywords": ["gopass", "password-store", "diceware", "passphrase", "gpg"],
+      "keywords": ["gopass", "password-store", "diceware", "passphrase", "gpg", "age"],
       "license": "MIT",
       "homepage": "https://elpasaporte.github.io",
       "repository": "https://github.com/elpasaporte/habilidad"

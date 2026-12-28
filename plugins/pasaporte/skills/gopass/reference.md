@@ -1,6 +1,6 @@
 # gopass command reference
 
-The general gopass commands and formats. `SKILL.md` has what a session needs first, and password generation; read this file for a command or a format it does not cover. Everything here was checked against gopass 1.17.4, and the generation flags against 1.17.7.
+The general gopass commands and formats. `SKILL.md` has what a session needs first, and password generation; read this file for a command or a format it does not cover. Everything here was checked against gopass 1.17.4, and the generation flags against 1.17.7. The commands that call `gpg` or name `.gpg-id` are for a GPG store; `SKILL.md` has what differs in an age store.
 
 ## Common operations
 
