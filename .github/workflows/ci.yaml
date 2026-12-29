@@ -17,5 +17,5 @@ jobs:
       # `claude plugin validate` is local and needs no login or API key.
       - name: Install Claude Code
         run: npm install --global @anthropic-ai/claude-code
-      - uses: extractions/setup-just@v3
+      - uses: extractions/setup-just@v4
       - run: just check
